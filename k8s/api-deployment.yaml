@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: batch-api
+  template:
+    metadata:
+      labels:
+        app: batch-api
+    spec:
+      containers:
+      - name: api
+        image: imagedb/batch-api:2.0
+        env:
+        - name: RABBITMQ_HOST
+          value: rabbitmq
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: batch-api
+spec:
+  selector:
+    app: batch-api
+  ports:
+  - port: 80
+    targetPort: 8080

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch-worker
+  namespace: batch-processing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: batch-worker
+  template:
+    metadata:
+      labels:
+        app: batch-worker
+    spec:
+      containers:
+      - name: worker
+        image: imagedb/batch-worker:2.0
+        imagePullPolicy: Always
+        env:
+        - name: RABBITMQ_HOST
+          value: rabbitmq.batch-processing.svc.cluster.local
+        - name: MAX_BATCHES_PER_POD
+          value: "4"
+        - name: CPU_WORKERS
+          value: "4"
+        - name: IDLE_SLEEP_SECONDS
+          value: "5"
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            cpu: "500m"
+            memory: "1Gi"

@@ -1,0 +1,19 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: batch-worker-scaler
+  namespace: batch-processing
+spec:
+  scaleTargetRef:
+    name: batch-worker
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 1
+  maxReplicaCount: 5   # HARD POD LIMIT
+  triggers:
+  - type: rabbitmq
+    metadata:
+      queueName: device-batch-queue
+      queueLength: "20"
+    authenticationRef:
+      name: rabbitmq-auth
